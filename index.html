@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="경남대학교 컴퓨터공학부 최지우의 포트폴리오 웹사이트">
+  <title>최지우 | Portfolio</title>
+
+  <!-- 다크 모드 깜빡임 방지: CSS보다 먼저 저장된 테마를 적용 -->
+  <script src="js/theme-init.js"></script>
+
+  <!-- 웹 폰트 (Google Fonts 허용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- defer: HTML 파싱이 끝난 뒤 실행 → DOM 요소를 안전하게 선택 가능 -->
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- ===================== Header / Navigation ===================== -->
+  <header class="header" id="header">
+    <nav class="nav container" aria-label="주 메뉴">
+      <a href="#hero" class="nav__logo">Jiwoo <span>Choi</span></a>
+
+      <ul class="nav__menu" id="nav-menu">
+        <li><a href="#about" class="nav__link">About</a></li>
+        <li><a href="#skills" class="nav__link">Skills</a></li>
+        <li><a href="#projects" class="nav__link">Projects</a></li>
+        <li><a href="#contact" class="nav__link">Contact</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크 모드 전환">
+          <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀️</span>
+          <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">🌙</span>
+        </button>
+        <button type="button" class="hamburger" id="hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-menu">
+          <span class="hamburger__bar"></span>
+          <span class="hamburger__bar"></span>
+          <span class="hamburger__bar"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===================== Hero ===================== -->
+    <section class="hero" id="hero">
+      <div class="container hero__inner">
+        <p class="hero__greeting">Hello! 👋</p>
+        <h1 class="hero__title">
+          저는 <span class="hero__name">최지우</span>입니다.
+        </h1>
+        <p class="hero__typing" aria-live="polite">
+          <span id="typing-text"></span><span class="hero__cursor" aria-hidden="true">|</span>
+        </p>
+        <p class="hero__desc">
+          아직 많이 부족하지만 개발자가 되기 위해 공부하는 컴퓨터공학부 학생입니다.
+        </p>
+        <div class="hero__cta">
+          <a href="#projects" class="btn btn--primary">View Projects</a>
+          <a href="#contact" class="btn btn--outline">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== About ===================== -->
+    <section class="section about" id="about">
+      <div class="container">
+        <h2 class="section__title reveal">About Me</h2>
+        <div class="about__content">
+          <figure class="about__photo reveal">
+            <img src="images/profile.svg" alt="안경을 쓰고 노트북 앞에서 웃고 있는 최지우의 프로필 일러스트" width="240" height="240">
+          </figure>
+          <div class="about__text reveal">
+            <p>
+              안녕하세요! 경남대학교 컴퓨터공학부에서 공부하고 있는 <strong>최지우</strong>입니다.
+              코디세이(Codyssey) 과정을 통해 웹의 기초와 Python을 하나씩 익히고 있으며,
+              이 사이트도 프레임워크 없이 순수 HTML, CSS, JavaScript로 처음부터 만들었습니다.
+            </p>
+            <p>
+              아직 배울 것이 많지만, 작은 기능 하나라도 직접 만들어 보며 원리를 이해하는 것을 좋아합니다.
+            </p>
+            <ul class="about__facts">
+              <li><span>📍</span> 마산, 대한민국</li>
+              <li><span>🎓</span> 경남대학교 컴퓨터공학부</li>
+              <li><span>💡</span> 관심 분야: 웹 프론트엔드, Python</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Skills ===================== -->
+    <section class="section skills" id="skills">
+      <div class="container">
+        <h2 class="section__title reveal">Skills</h2>
+        <!-- 기술 스택 카드는 js/main.js의 skills 배열을 map으로 렌더링 -->
+        <ul class="skills__list" id="skills-list"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== Projects (GitHub API) ===================== -->
+    <section class="section projects" id="projects">
+      <div class="container">
+        <h2 class="section__title reveal">Projects</h2>
+        <p class="section__subtitle reveal">GitHub API로 불러온 저장소 목록입니다.</p>
+
+        <!-- 언어별 필터 버튼 (보너스) -->
+        <div class="filter" id="project-filter" role="group" aria-label="언어별 프로젝트 필터"></div>
+
+        <!-- 로딩 / 에러 / 빈 상태 메시지 영역 -->
+        <div class="projects__status" id="projects-status" aria-live="polite"></div>
+
+        <!-- 성공 상태: 카드 리스트 -->
+        <div class="projects__grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== Contact ===================== -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <h2 class="section__title reveal">Contact</h2>
+        <p class="section__subtitle reveal">궁금한 점이 있다면 편하게 연락주세요.</p>
+
+        <form class="contact__form reveal" id="contact-form" novalidate>
+          <div class="form__group">
+            <label for="name" class="form__label">이름</label>
+            <input type="text" id="name" name="name" class="form__input" placeholder="이름을 입력해주세요" autocomplete="name">
+            <p class="form__error" id="name-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form__group">
+            <label for="email" class="form__label">이메일</label>
+            <input type="email" id="email" name="email" class="form__input" placeholder="you@example.com" autocomplete="email">
+            <p class="form__error" id="email-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form__group">
+            <label for="message" class="form__label">메시지</label>
+            <textarea id="message" name="message" class="form__input form__textarea" rows="5" placeholder="메시지를 입력해주세요"></textarea>
+            <p class="form__error" id="message-error" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary form__submit">Send</button>
+          <p class="form__success" id="form-success" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__copy">&copy; <span id="year">2026</span> 최지우. All rights reserved.</p>
+      <ul class="footer__social">
+        <li><a href="https://github.com/wldn308" class="footer__link" target="_blank" rel="noopener noreferrer" id="github-link">GitHub</a></li>
+        <li><a href="mailto:wldn308@naver.com" class="footer__link">Email</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- 스크롤 탑 버튼 -->
+  <button type="button" class="scroll-top" id="scroll-top" aria-label="맨 위로 이동">↑</button>
+</body>
+</html>
