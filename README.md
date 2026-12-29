@@ -162,13 +162,41 @@ codyssey-main-1-1/
 
 세 파일은 `index.html`에서 연결합니다. CSS는 `<link>`(18줄), JS는 `<script>`(21줄)로 불러옵니다.
 
+📄 [`index.html` 10~21줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L10-L21)
+
+```html
+<script src="js/theme-init.js"></script>
+
+<!-- 웹 폰트 (Google Fonts 허용) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+
+<!-- defer: HTML 파싱이 끝난 뒤 실행 → DOM 요소를 안전하게 선택 가능 -->
+<script src="js/main.js" defer></script>
+```
+
 `theme-init.js`만 따로 뺀 이유는 **실행 시점이 달라야 하기 때문**입니다. `main.js`는 HTML을 다 읽은 뒤에 실행됩니다. 테마까지 그때 적용하면, 다크 모드 사용자가 새로고침할 때 흰 화면이 잠깐 번쩍일 수 있습니다. 그래서 테마를 정하는 짧은 코드만 CSS보다 먼저 실행합니다.
+
+📄 [`js/theme-init.js` 3~8줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/theme-init.js#L3-L8)
+
+```js
+(() => {
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved ?? (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+```
 
 ---
 
 ## 4. 과제 목표별 설명 (핵심)
 
-> 줄 번호는 현재 코드 기준입니다. VS Code에서 `Ctrl+G` → 줄 번호를 입력하면 바로 이동합니다.
+> 설명에 해당하는 코드를 바로 아래에 붙여 두었습니다. **📄 표시가 있는 코드는 실제 파일에서 그대로 가져온 것**이고, 파일 이름을 누르면 GitHub에서 그 줄이 열립니다.
 
 ### 4-1. 시맨틱 태그를 왜 쓰고, 구조를 어떤 기준으로 설계했나요?
 
@@ -199,7 +227,59 @@ codyssey-main-1-1/
 | `<figure>` | 프로필 사진 (76줄) | 본문에 딸린 그림 |
 | `<footer>` | 저작권, 링크 (157줄) | 페이지의 꼬리말 |
 
+헤더 안에 메뉴가 들어 있는 부분입니다.
+
+📄 [`index.html` 25~34줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L25-L34)
+
+```html
+<header class="header" id="header">
+  <nav class="nav container" aria-label="주 메뉴">
+    <a href="#hero" class="nav__logo">Jiwoo <span>Choi</span></a>
+
+    <ul class="nav__menu" id="nav-menu">
+      <li><a href="#about" class="nav__link">About</a></li>
+      <li><a href="#skills" class="nav__link">Skills</a></li>
+      <li><a href="#projects" class="nav__link">Projects</a></li>
+      <li><a href="#contact" class="nav__link">Contact</a></li>
+    </ul>
+```
+
+About 영역입니다. `section` 안에 제목 `h2`와 사진 `figure`가 있습니다.
+
+📄 [`index.html` 72~78줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L72-L78)
+
+```html
+<section class="section about" id="about">
+  <div class="container">
+    <h2 class="section__title reveal">About Me</h2>
+    <div class="about__content">
+      <figure class="about__photo reveal">
+        <img src="images/profile.svg" alt="안경을 쓰고 노트북 앞에서 웃고 있는 최지우의 프로필 일러스트" width="240" height="240">
+      </figure>
+```
+
 가장 헷갈리는 `section`과 `article`은 **"가위로 오려서 이것만 줘도 이해되는가?"**로 구분했습니다. `section`은 책의 한 장처럼 전체를 나눈 부분이고, `article`은 신문에서 오려 낸 기사 한 편입니다. 프로젝트 카드는 한 장만 봐도 이름, 설명, 언어를 알 수 있어서 `article`로 했습니다. 두 태그의 경계가 딱 정해져 있지는 않아서, 저는 이 기준을 정해 놓고 일관되게 적용했습니다.
+
+카드 하나를 만드는 코드입니다. `article` 안에 이름, 설명, 언어, 링크가 모두 들어 있어 혼자서도 뜻이 통합니다.
+
+📄 [`js/main.js` 237~250줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L237-L250)
+
+```js
+<article class="card reveal">
+  <h3 class="card__title">${escapeHTML(name)}</h3>
+  <p class="card__desc">${escapeHTML(description ?? '설명이 없는 저장소입니다.')}</p>
+  <div class="card__meta">
+    <span class="card__lang">● ${escapeHTML(getLanguage(repo))}</span>
+    <span title="Stars">★ ${stars}</span>
+    <span title="Forks">⑂ ${forks}</span>
+    <span title="최근 업데이트">${formatDate(updatedAt)}</span>
+  </div>
+  <div class="card__links">
+    <a href="${escapeHTML(htmlUrl)}" class="card__link" target="_blank" rel="noopener noreferrer">Code →</a>
+    ${homepage ? `<a href="${escapeHTML(homepage)}" class="card__link" target="_blank" rel="noopener noreferrer">Demo →</a>` : ''}
+  </div>
+</article>`;
+```
 
 `div`도 사용했습니다. `.container`처럼 **폭을 맞추거나 묶기만 하는 상자**에는 붙일 의미가 없어서 `div`가 맞습니다. 의미가 있는 영역에만 시맨틱 태그를 썼습니다.
 
@@ -216,6 +296,24 @@ codyssey-main-1-1/
 - 이미지에는 `alt`로 설명을 붙였습니다. 사진을 볼 수 없거나 불러오지 못했을 때 대신 쓰입니다.
 - `<label for="email">`과 `<input id="email">`의 이름을 맞춰서, "이메일" 글자를 눌러도 입력칸이 선택됩니다.
 - ☰처럼 글자가 없는 버튼에는 `aria-label="메뉴 열기"`로 이름을 붙였습니다.
+
+📄 [`index.html` 138~140줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L138-L140)
+
+```html
+<label for="email" class="form__label">이메일</label>
+<input type="email" id="email" name="email" class="form__input" placeholder="you@example.com" autocomplete="email">
+<p class="form__error" id="email-error" aria-live="polite"></p>
+```
+
+📄 [`index.html` 41~45줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L41-L45)
+
+```html
+<button type="button" class="hamburger" id="hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-menu">
+  <span class="hamburger__bar"></span>
+  <span class="hamburger__bar"></span>
+  <span class="hamburger__bar"></span>
+</button>
+```
 
 ---
 
@@ -241,20 +339,30 @@ Grid      [카드] [카드] [카드]
 
 **네비게이션은 Flexbox** (`style.css` 220줄)
 
+📄 [`css/style.css` 220~226줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L220-L226)
+
 ```css
 .nav {
+  height: 100%;
   display: flex;
-  align-items: center;             /* 세로로 가운데 맞추기 */
-  justify-content: space-between;  /* 로고는 왼쪽, 메뉴는 오른쪽 끝으로 */
+  align-items: center;
+  justify-content: space-between; /* 로고 왼쪽, 메뉴 오른쪽 */
+  gap: var(--space-md);
 }
 ```
 
+- `align-items: center` : 로고와 메뉴를 세로로 가운데 맞춥니다.
+- `justify-content: space-between` : 로고는 왼쪽, 메뉴는 오른쪽 끝으로 벌립니다.
+
 **프로젝트 카드는 Grid** (`style.css` 519줄)
+
+📄 [`css/style.css` 519~523줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L519-L523)
 
 ```css
 .projects__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
 }
 ```
 
@@ -267,15 +375,79 @@ Grid      [카드] [카드] [카드]
 
 두 방식은 함께 쓸 수 있습니다. 카드 **목록**은 Grid이고, 카드 **하나의 안쪽**은 Flexbox로 내용을 세로로 쌓았습니다.
 
+📄 [`css/style.css` 525~534줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L525-L534)
+
+```css
+.card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+```
+
 #### CSS 변수로 관리하면 좋은 점
 
 자주 쓰는 색, 글자 크기, 간격에 이름을 붙여 `:root`에 모았습니다(`style.css` 4줄). `:root`는 가장 바깥 요소인 `<html>`을 가리켜서, 여기에 정한 변수는 페이지 어디에서나 쓸 수 있습니다.
 
-```css
-:root               { --color-bg: #fafaf7; }   /* 밝은 모드 */
-[data-theme="dark"] { --color-bg: #121417; }   /* 어두운 모드 */
+밝은 모드의 색입니다. 색 부분만 가져왔습니다.
 
-body { background-color: var(--color-bg); }    /* 쓰는 곳은 그대로 */
+📄 [`css/style.css` 4~16줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L4-L16)
+
+```css
+:root {
+  /* 색상 */
+  --color-bg: #fafaf7;
+  --color-bg-alt: #f0efe9;
+  --color-surface: #ffffff;
+  --color-text: #1d1d1f;
+  --color-text-muted: #5f6368;
+  --color-primary: #3b5bdb;
+  --color-primary-hover: #2f49b5;
+  --color-accent: #f08c00;
+  --color-border: #e2e1da;
+  --color-error: #d6336c;
+  --color-success: #2b8a3e;
+```
+
+어두운 모드의 색입니다. **이름은 같고 값만 다릅니다.**
+
+📄 [`css/style.css` 44~55줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L44-L55)
+
+```css
+[data-theme="dark"] {
+  --color-bg: #121417;
+  --color-bg-alt: #1a1d22;
+  --color-surface: #22262d;
+  --color-text: #e9ecef;
+  --color-text-muted: #a3aab3;
+  --color-primary: #748ffc;
+  --color-primary-hover: #91a7ff;
+  --color-accent: #ffa94d;
+  --color-border: #343a42;
+  --color-error: #f783ac;
+  --color-success: #69db7c;
+```
+
+쓰는 곳은 색을 직접 적지 않고 `var(--이름)`으로 가져다 씁니다.
+
+📄 [`css/style.css` 77~86줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L77-L86)
+
+```css
+body {
+  font-family: var(--font-main);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  word-break: keep-all; /* 한글 단어가 중간에서 끊기지 않게 */
+  overflow-wrap: break-word;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: background-color var(--transition), color var(--transition);
+}
 ```
 
 1. **한 번만 고치면 됩니다.** 대표 색을 바꾸고 싶으면 `--color-primary` 값 하나만 바꾸면 버튼, 링크, 테두리가 모두 바뀝니다. 직접 색을 적었다면 쓴 곳을 전부 찾아야 합니다.
@@ -286,12 +458,60 @@ body { background-color: var(--color-bg); }    /* 쓰는 곳은 그대로 */
 
 모바일 퍼스트는 **작은 화면을 기본으로 만들고, 넓어질 때 필요한 것만 더하는 방식**입니다.
 
-```css
-.about__content { flex-direction: column; }      /* 기본: 휴대폰, 세로로 쌓기 */
+기본은 휴대폰 화면입니다. 사진과 글을 세로로 쌓습니다(`column`).
 
-@media (min-width: 768px) {                      /* 넓어지면: 가로로 놓기 */
-  .about__content { flex-direction: row; }
+📄 [`css/style.css` 419~425줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L419-L425)
+
+```css
+.about__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
 }
+```
+
+768px 이상으로 넓어지면 햄버거를 숨기고, 메뉴와 About을 가로로(`row`) 바꿉니다.
+
+📄 [`css/style.css` 818~852줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L818-L852)
+
+```css
+@media (min-width: 768px) {
+  :root {
+    --fs-hero: 3.2rem;
+    --fs-xl: 2.4rem;
+  }
+
+  .container {
+    padding: 0 var(--space-lg);
+  }
+
+  /* 햄버거 숨기고 가로 메뉴 표시 */
+  .hamburger {
+    display: none;
+  }
+
+  .nav__menu {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    gap: var(--space-lg);
+    background-color: transparent;
+    transform: none;
+    visibility: visible;
+    margin-left: auto;
+  }
+
+  .nav__link {
+    font-size: var(--fs-base);
+  }
+
+  .about__content {
+    flex-direction: row;
+    align-items: center;
+  }
 ```
 
 - **기본이 단순해집니다.** 휴대폰 화면은 위에서 아래로 쌓는 배치라 스타일이 적게 필요합니다. 큰 화면부터 만들면 복잡한 배치를 작은 화면에서 하나씩 되돌려야 합니다.
@@ -310,21 +530,62 @@ body { background-color: var(--color-bg); }    /* 쓰는 곳은 그대로 */
 
 모든 기능은 **찾고 → 기다리고 → 바꾸는** 순서로 만들었습니다. 초인종을 찾아 두고, 누가 누르기를 기다렸다가, 눌리면 불을 켜는 것과 같습니다.
 
+**① 찾기**
+
+📄 [`js/main.js` 16~17줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L16-L17)
+
 ```js
-// ① 찾기 (main.js 16줄)
 const hamburger = document.querySelector('#hamburger');
 const navMenu = document.querySelector('#nav-menu');
+```
 
-// ② 기다리기 (90줄)
+**② 기다리기 + ③ 바꾸기** – 클릭되면 `active`가 없을 때는 붙이고, 있을 때는 뗍니다. 나머지 줄은 버튼을 ✕로 바꾸고, 뒤쪽 화면의 스크롤을 막고, 스크린 리더에 열림 상태를 알려 줍니다.
+
+📄 [`js/main.js` 90~96줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L90-L96)
+
+```js
 hamburger.addEventListener('click', () => {
-  // ③ 바꾸기: active가 없으면 붙이고, 있으면 떼기
-  navMenu.classList.toggle('active');
+  const isOpen = navMenu.classList.toggle('active');
+  hamburger.classList.toggle('active', isOpen);
+  document.body.classList.toggle('menu-open', isOpen);
+  hamburger.setAttribute('aria-expanded', String(isOpen));
+  hamburger.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
 });
 ```
 
 `querySelector`는 CSS와 같은 방법으로 요소를 찾습니다. `#`은 id, `.`은 class입니다. 조건에 맞는 **첫 번째 하나**만 찾고, 전부 필요하면 `querySelectorAll`을 씁니다. 메뉴 링크는 여러 개라서 `querySelectorAll`로 찾은 뒤 `forEach`로 하나씩 이벤트를 연결했습니다.
 
 JavaScript가 메뉴를 직접 움직이지는 않습니다. **JS는 `active`라는 이름표만 붙이고, 실제 모양은 CSS가 바꿉니다.** `.nav__menu`는 화면 오른쪽 밖에 숨어 있다가, `.nav__menu.active`가 되면 안으로 들어옵니다. 이렇게 하면 움직이는 방식이나 속도를 바꿀 때 CSS만 고치면 됩니다.
+
+📄 [`css/style.css` 239~254줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L239-L254)
+
+```css
+.nav__menu {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  width: 100%;
+  height: calc(100vh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  background-color: var(--color-bg);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform var(--transition), visibility var(--transition);
+}
+```
+
+📄 [`css/style.css` 257~260줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/css/style.css#L257-L260)
+
+```css
+.nav__menu.active {
+  transform: translateX(0);
+  visibility: visible;
+}
+```
 
 #### onclick 대신 addEventListener를 쓴 이유
 
@@ -350,18 +611,88 @@ hamburger.addEventListener('click', toggleMenu);
 
 `<head>`에 있는 스크립트는 원래 HTML을 다 읽기 전에 실행됩니다. 그러면 아직 만들어지지 않은 버튼을 찾다가 `null`을 받고, 여기에 이벤트를 연결하려다 에러가 납니다. `defer`를 붙이면 HTML을 끝까지 읽은 뒤에 실행되어 요소를 안전하게 찾을 수 있습니다.
 
+📄 [`index.html` 21줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/index.html#L21)
+
+```html
+<script src="js/main.js" defer></script>
+```
+
 #### preventDefault로 기본 동작을 막은 두 곳
 
 - **메뉴 링크** (`main.js` 112줄): 링크는 원래 순간 이동합니다. 이를 막고 `scrollIntoView`로 부드럽게 이동시켰습니다.
+
+📄 [`js/main.js` 106~117줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L106-L117)
+
+```js
+anchorLinks.forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const targetId = link.getAttribute('href');
+    const target = document.querySelector(targetId);
+    if (!target) return;
+
+    event.preventDefault(); // 기본 점프 이동 막기
+    target.scrollIntoView({ behavior: 'smooth' });
+    history.pushState(null, '', targetId);
+    closeMenu();
+  });
+});
+```
+
 - **문의 폼** (475줄): 폼은 원래 제출하면 페이지를 새로 불러옵니다. 그러면 검사 결과나 성공 문구를 보여 줄 수 없어서 막았습니다.
 
 #### 나중에 생기는 버튼은 부모에 이벤트를 연결했습니다
 
 언어 필터와 "다시 시도" 버튼은 데이터를 받은 뒤에 만들어지고, 화면을 그릴 때마다 새로 생깁니다. 버튼마다 이벤트를 연결하면 새로 그릴 때 사라집니다. 그래서 **항상 남아 있는 부모 상자에 한 번만** 연결했습니다(`main.js` 360줄). 자식을 누르면 클릭이 부모에게도 전달되기 때문에 가능하고, 이를 **이벤트 위임**이라고 합니다. 어느 버튼이 눌렸는지는 `target.closest('.filter__btn')`으로 확인합니다.
 
+📄 [`js/main.js` 360~364줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L360-L364)
+
+```js
+projectFilter.addEventListener('click', ({ target }) => {
+  const button = target.closest('.filter__btn');
+  if (!button) return;
+  setProjectsState({ filter: button.dataset.lang });
+});
+```
+
 #### 스크롤 애니메이션은 scroll 대신 Intersection Observer를 썼습니다
 
 스크롤 이벤트로 만들면 움직일 때마다 모든 요소의 위치를 계산해야 합니다. Intersection Observer는 **요소가 화면에 들어왔을 때만 알려 줍니다**(`main.js` 168줄). `0.2`는 20%가 보이면 알려 달라는 뜻입니다. 한 번 나타난 요소는 `unobserve`로 관찰을 멈춥니다.
+
+📄 [`js/main.js` 168~177줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L168-L177)
+
+```js
+const revealObserver = new IntersectionObserver(
+  (entries, observer) => {
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.add('visible');
+      observer.unobserve(target); // 한 번 나타나면 더 관찰하지 않음
+    });
+  },
+  { threshold: REVEAL_THRESHOLD }
+);
+```
+
+#### 헤더 배경과 ↑ 버튼은 스크롤 위치로 정했습니다
+
+`scrollY`는 맨 위에서 얼마나 내려왔는지 알려 주는 값입니다. 60px을 넘으면 헤더에 `scrolled`를, 300px을 넘으면 버튼에 `show`를 붙입니다. 여기서도 JS는 이름표만 붙이고 모양은 CSS가 바꿉니다.
+
+📄 [`js/main.js` 135~146줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L135-L146)
+
+```js
+const handleScroll = () => {
+  const { scrollY } = window;
+
+  if (scrollY > HEADER_SCROLL_THRESHOLD) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+
+  scrollTopBtn.classList.toggle('show', scrollY > SCROLL_TOP_THRESHOLD);
+  highlightCurrentSection();
+};
+```
 
 ---
 
@@ -374,16 +705,28 @@ hamburger.addEventListener('click', toggleMenu);
 **화살표 함수** – 함수를 짧게 쓰는 문법입니다. 이벤트나 `map`처럼 함수를 넘겨주는 곳이 많아서 편리합니다.
 
 ```js
-function double(n) { return n * 2; }   // 기존 방식
+function double(n) { return n * 2; }   // 기존 방식 (비교용 예시)
 const double = (n) => n * 2;           // 화살표 함수: 한 줄이면 return도 생략
+```
+
+실제로는 날짜를 한국식으로 바꾸는 함수 등에 썼습니다.
+
+📄 [`js/main.js` 44~45줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L44-L45)
+
+```js
+const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
 ```
 
 **구조분해 할당** – 객체라는 가방에서 **필요한 물건만 이름으로 꺼내는** 문법입니다. GitHub는 저장소 하나에 수십 가지 정보를 보내는데, 그중 카드에 쓸 것만 꺼냈습니다.
 
+📄 [`js/main.js` 234줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L234)
+
 ```js
-const { name, description, html_url: htmlUrl } = repo;
-// html_url: htmlUrl 은 꺼내면서 이름을 바꾼다는 뜻
+const { name, description, html_url: htmlUrl, homepage, stargazers_count: stars, forks_count: forks, updated_at: updatedAt } = repo;
 ```
+
+`html_url: htmlUrl`은 `html_url`을 꺼내면서 이름을 `htmlUrl`로 바꾼다는 뜻입니다.
 
 **배열 메서드** – 과일로 비유하면 이렇습니다.
 
@@ -410,9 +753,56 @@ const { name, description, html_url: htmlUrl } = repo;
 
 ②③은 데이터를 받은 직후 한 번(`main.js` 345줄), ⑤~⑧은 화면을 그릴 때마다 실행합니다(300줄).
 
+**②③ 고르고 정렬하기**
+
+📄 [`js/main.js` 344~346줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L344-L346)
+
+```js
+const repos = data
+  .filter(({ fork }) => !fork)
+  .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.updated_at) - new Date(a.updated_at));
+```
+
+**⑤ 선택한 언어만 고르기**
+
+📄 [`js/main.js` 300줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L300)
+
 ```js
 const visibleRepos = filter === 'All' ? repos : repos.filter((repo) => getLanguage(repo) === filter);
+```
+
+**⑥⑦⑧ 카드로 바꿔서 합치고 화면에 넣기**
+
+📄 [`js/main.js` 313줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L313)
+
+```js
 projectsGrid.innerHTML = visibleRepos.map(createCardHTML).join('');
+```
+
+**⑥에서 저장소 하나를 카드로 바꾸는 함수**
+
+📄 [`js/main.js` 233~251줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L233-L251)
+
+```js
+const createCardHTML = (repo) => {
+  const { name, description, html_url: htmlUrl, homepage, stargazers_count: stars, forks_count: forks, updated_at: updatedAt } = repo;
+
+  return `
+    <article class="card reveal">
+      <h3 class="card__title">${escapeHTML(name)}</h3>
+      <p class="card__desc">${escapeHTML(description ?? '설명이 없는 저장소입니다.')}</p>
+      <div class="card__meta">
+        <span class="card__lang">● ${escapeHTML(getLanguage(repo))}</span>
+        <span title="Stars">★ ${stars}</span>
+        <span title="Forks">⑂ ${forks}</span>
+        <span title="최근 업데이트">${formatDate(updatedAt)}</span>
+      </div>
+      <div class="card__links">
+        <a href="${escapeHTML(htmlUrl)}" class="card__link" target="_blank" rel="noopener noreferrer">Code →</a>
+        ${homepage ? `<a href="${escapeHTML(homepage)}" class="card__link" target="_blank" rel="noopener noreferrer">Demo →</a>` : ''}
+      </div>
+    </article>`;
+};
 ```
 
 - **`All`로 돌아올 수 있는 이유:** `filter`는 원본을 바꾸지 않고 새 배열을 만듭니다. 전체 목록이 `repos`에 그대로 있어서 GitHub에 다시 요청하지 않아도 됩니다.
@@ -420,6 +810,18 @@ projectsGrid.innerHTML = visibleRepos.map(createCardHTML).join('');
 - **포크를 뺀 이유:** 포크는 다른 사람의 저장소를 복사한 것이라, 제가 만든 프로젝트만 보여 주려고 제외했습니다.
 - **언어 정보가 없는 저장소:** GitHub가 언어를 알려 주지 않으면 `null`이 오는데, `language ?? '기타'`로 "기타"라고 표시합니다.
 - **언어 버튼이 겹치지 않는 이유:** `Set`은 같은 값을 한 번만 담습니다. Python 저장소가 여러 개여도 버튼은 하나입니다.
+
+📄 [`js/main.js` 231줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L231)
+
+```js
+const getLanguage = ({ language }) => language ?? OTHER_LANGUAGE;
+```
+
+📄 [`js/main.js` 262줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L262)
+
+```js
+const languages = ['All', ...new Set(repos.map(getLanguage))];
+```
 
 카드 HTML은 **템플릿 리터럴**로 만들었습니다. 백틱(`` ` ``) 안에서 `${name}` 자리에 값이 들어가는, 빈칸 채우기 같은 문법입니다.
 
@@ -439,26 +841,56 @@ API는 **데이터를 주문하는 창구**입니다. "wldn308의 저장소 목�
 
 **코드를 순서대로 따라가면** (`main.js` 317줄)
 
+📄 [`js/main.js` 317~353줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L317-L353)
+
 ```js
 const fetchRepos = async () => {
-  setProjectsState({ status: 'loading' });               // ① 스피너부터 보여 주기
+  setProjectsState({ status: 'loading', errorMessage: '' });
 
   try {
-    const response = await fetch(GitHub_주소);            // ② 요청하고 기다리기
+    const response = await fetch(
+      `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`
+    );
 
-    if (response.status === 403) throw new Error('...');  // ③ 실패 응답이면 에러 던지기
-    if (response.status === 404) throw new Error('...');
-    if (!response.ok) throw new Error('...');
+    if (response.status === 403) {
+      const reset = response.headers.get('X-RateLimit-Reset');
+      const resetTime = reset
+        ? new Date(Number(reset) * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        : '잠시 후';
+      throw new Error(`GitHub API 요청 한도(시간당 60회)를 초과했습니다. ${resetTime}에 다시 시도해주세요.`);
+    }
 
-    const data = await response.json();                   // ④ 데이터 꺼내기
-    setProjectsState({ status: 'success', repos });       // ⑤ 성공 → 카드
+    if (response.status === 404) {
+      throw new Error(`GitHub 사용자 "${GITHUB_USERNAME}"을(를) 찾을 수 없습니다.`);
+    }
+
+    if (!response.ok) {
+      throw new Error(`서버 응답 오류 (HTTP ${response.status})`);
+    }
+
+    const data = await response.json();
+
+    // 포크한 저장소는 제외하고, 별이 많은 순 → 최근 업데이트 순으로 정렬
+    const repos = data
+      .filter(({ fork }) => !fork)
+      .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.updated_at) - new Date(a.updated_at));
+
+    setProjectsState({ status: 'success', repos, filter: 'All' });
   } catch (error) {
-    setProjectsState({ status: 'error', errorMessage });  // ⑥ 실패 → 에러 화면
+    const message = error instanceof TypeError ? '네트워크 연결을 확인해주세요.' : error.message;
+    setProjectsState({ status: 'error', errorMessage: message });
   }
 };
 ```
 
-**성공하면** ① → ② → ④ → ⑤로 가고, **실패하면** 그 자리에서 나머지를 건너뛰고 바로 ⑥으로 갑니다.
+1. `setProjectsState({ status: 'loading' ... })` – 요청하기 **전에** 스피너부터 보여 줍니다.
+2. `await fetch(...)` – 요청하고 응답을 기다립니다.
+3. `response.status`와 `response.ok` 확인 – 실패 응답이면 `throw`로 에러를 던집니다.
+4. `await response.json()` – 데이터를 꺼내고, 고르고 정렬합니다.
+5. `setProjectsState({ status: 'success' ... })` – 성공 상태로 바꿔 카드를 보여 줍니다.
+6. `catch` – 실패하면 에러 상태로 바꿔 에러 화면을 보여 줍니다.
+
+**성공하면** 1번부터 5번까지 차례로 가고, **실패하면** 그 자리에서 나머지를 건너뛰고 바로 6번으로 갑니다.
 
 실패에는 두 종류가 있어서 처리 방법이 다릅니다.
 
@@ -467,7 +899,7 @@ const fetchRepos = async () => {
 | 인터넷이 끊김 | 응답이 없어서 스스로 에러를 던짐 | 자동으로 `catch`로 이동 |
 | 404, 403 등 | 응답은 왔으므로 에러를 **던지지 않음** | `response.ok`와 상태 코드를 확인해 직접 `throw` |
 
-③이 없으면 실패 응답을 저장소 목록으로 착각하게 됩니다. 그리고 `try/catch`가 없으면 상태를 `error`로 바꿀 곳이 없어서 화면이 "로딩 중..."에 멈춥니다.
+3번이 없으면 실패 응답을 저장소 목록으로 착각하게 됩니다. 그리고 `try/catch`가 없으면 상태를 `error`로 바꿀 곳이 없어서 화면이 "로딩 중..."에 멈춥니다.
 
 **화면은 네 가지로 나뉩니다** (`main.js` 273줄)
 
@@ -478,9 +910,72 @@ const fetchRepos = async () => {
 | 에러 | 이유 + 다시 시도 버튼 | 새로고침하지 않고 다시 요청할 수 있음 |
 | 빈 상태 | "표시할 프로젝트가 없습니다" | 고장이 아니라 저장소가 없는 것임을 알려 줌 |
 
+상태 값을 `if`로 확인해서 하나만 그리고 `return`으로 끝냅니다.
+
+📄 [`js/main.js` 273~315줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L273-L315)
+
+```js
+const renderProjects = () => {
+  const { status, repos, errorMessage, filter } = projectsState;
+
+  renderFilter();
+
+  if (status === 'loading') {
+    projectsGrid.innerHTML = '';
+    projectsStatus.innerHTML = `
+      <div class="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>로딩 중...</p>
+      </div>`;
+    return;
+  }
+
+  if (status === 'error') {
+    projectsGrid.innerHTML = '';
+    projectsStatus.innerHTML = `
+      <div class="status status--error" role="alert">
+        <p>프로젝트를 불러올 수 없습니다.</p>
+        <p class="status__detail">${escapeHTML(errorMessage)}</p>
+        <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
+      </div>`;
+    return;
+  }
+
+  // filter: 선택한 언어의 프로젝트만 남긴다
+  const visibleRepos = filter === 'All' ? repos : repos.filter((repo) => getLanguage(repo) === filter);
+
+  if (visibleRepos.length === 0) {
+    projectsGrid.innerHTML = '';
+    projectsStatus.innerHTML = `
+      <div class="status">
+        <p>표시할 프로젝트가 없습니다.</p>
+      </div>`;
+    return;
+  }
+
+  // 성공: map으로 데이터 → 카드 HTML 변환
+  projectsStatus.innerHTML = '';
+  projectsGrid.innerHTML = visibleRepos.map(createCardHTML).join('');
+  observeReveal(projectsGrid.querySelectorAll('.reveal'));
+};
+```
+
 **403은 요청 한도를 넘었다는 뜻입니다.** 로그인 없이 쓰는 GitHub API는 한 시간에 60번까지 요청할 수 있습니다. 넘으면 GitHub가 함께 보내 주는 초기화 시각을 읽어 "몇 시에 다시 시도해 주세요"라고 안내합니다. 개발 중에는 저장할 때마다 페이지가 새로고침되어 실제로 겪을 수 있는 문제입니다.
 
 **받은 글자는 안전하게 바꿔서 넣었습니다.** `innerHTML`은 글자 속의 태그까지 HTML로 해석합니다. 저장소 설명에 나쁜 코드가 들어 있으면 실행될 수 있는데, 이를 XSS 공격이라고 합니다. 그래서 `escapeHTML`(`main.js` 35줄)로 `<` 같은 기호를 평범한 글자로 바꾼 뒤 넣었습니다.
+
+📄 [`js/main.js` 35~42줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L35-L42)
+
+```js
+const escapeHTML = (str = '') =>
+  String(str).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[ch]);
+```
 
 `.then()`을 이어 붙여도 같은 기능을 만들 수 있습니다. `async/await`를 고른 이유는 위에서 아래로 순서대로 읽히고, 성공과 실패를 `try/catch`로 한눈에 나눌 수 있기 때문입니다.
 
@@ -501,20 +996,26 @@ const fetchRepos = async () => {
 
 #### 다크 모드로 따라가 보기 (`main.js` 51줄부터)
 
+📄 [`js/main.js` 51~69줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L51-L69)
+
 ```js
-const themeState = { current: 'light' };                    // 상태
-
-const renderTheme = () => {                                 // ④ 상태를 보고 화면 바꾸기
-  document.documentElement.setAttribute('data-theme', themeState.current);
+const themeState = {
+  current: document.documentElement.getAttribute('data-theme') ?? 'light',
 };
 
-const setTheme = (nextTheme) => {
-  themeState.current = nextTheme;                           // ② 상태 바꾸기
-  localStorage.setItem('theme', nextTheme);                 // ③ 저장하기
-  renderTheme();                                            //    render 부르기
+const renderTheme = () => {
+  const { current } = themeState;
+  document.documentElement.setAttribute('data-theme', current);
+  themeToggle.setAttribute('aria-label', current === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
 };
 
-themeToggle.addEventListener('click', () => {               // ① 클릭
+const setTheme = (nextTheme, { save = true } = {}) => {
+  themeState.current = nextTheme;
+  if (save) localStorage.setItem('theme', nextTheme); // 새로고침 후에도 유지
+  renderTheme();
+};
+
+themeToggle.addEventListener('click', () => {
   setTheme(themeState.current === 'dark' ? 'light' : 'dark');
 });
 ```
@@ -535,24 +1036,63 @@ themeToggle.addEventListener('click', () => {               // ① 클릭
 
 다크 모드와 같은 규칙입니다. 이번에는 상태에 적는 값이 테마가 아니라 **에러 문구**입니다.
 
-```js
-// ② 검사: 문제가 있으면 문구를, 없으면 빈 글자를 돌려줌 (374줄, 간단히 줄인 코드)
-email: (value) => {
-  if (value.trim() === '') return '이메일을 입력해주세요.';
-  if (!EMAIL_PATTERN.test(value.trim())) return '올바른 이메일 형식이 아닙니다.';
-  return '';
-}
+**상태** – 입력값, 에러 문구, 건드린 칸, 전송 상태를 모아 두었습니다.
 
-// ③ 상태에 적고 ④ render 부르기 (434줄)
+📄 [`js/main.js` 390~396줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L390-L396)
+
+```js
+const formState = {
+  values: { name: '', email: '', message: '' },
+  errors: { name: '', email: '', message: '' },
+  touched: { name: false, email: false, message: false },
+  submitStatus: 'idle', // 'idle' | 'submitting' | 'success' | 'error'
+  submitError: '',
+};
+```
+
+**검사** – 문제가 있으면 문구를, 없으면 빈 글자를 돌려줍니다.
+
+📄 [`js/main.js` 372~386줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L372-L386)
+
+```js
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validators = {
+  name: (value) => (value.trim() === '' ? '이름을 입력해주세요.' : ''),
+  email: (value) => {
+    if (value.trim() === '') return '이메일을 입력해주세요.';
+    if (!EMAIL_PATTERN.test(value.trim())) return '올바른 이메일 형식이 아닙니다. (예: you@example.com)';
+    return '';
+  },
+  message: (value) => {
+    if (value.trim() === '') return '메시지를 입력해주세요.';
+    if (value.trim().length < 10) return '메시지는 10자 이상 입력해주세요.';
+    return '';
+  },
+};
+```
+
+**이벤트** – `input`은 입력할 때마다, `blur`는 칸을 벗어날 때 실행됩니다. 둘 다 `updateField`를 불러 상태를 바꾸고 render합니다.
+
+📄 [`js/main.js` 434~439줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L434-L439)
+
+```js
 const updateField = (field, value) => {
   formState.values[field] = value;
   formState.errors[field] = validators[field](value);
+  if (formState.submitStatus !== 'submitting') formState.submitStatus = 'idle';
   renderForm();
 };
+```
 
-// ① 이벤트 (448줄)
+📄 [`js/main.js` 445~451줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L445-L451)
+
+```js
+input.addEventListener('input', ({ target }) => updateField(field, target.value));
+
+// 포커스를 벗어나면 "건드린 필드"로 표시
 input.addEventListener('blur', ({ target }) => {
-  formState.touched[field] = true;      // "한 번 들어갔다 나온 칸"으로 표시
+  formState.touched[field] = true;
   updateField(field, target.value);
 });
 ```
@@ -575,7 +1115,131 @@ input.addEventListener('blur', ({ target }) => {
 | `success` | 전송 성공 | 성공 문구, 입력칸 비움 |
 | `error` | 전송 실패 | 실패 이유, 입력한 내용은 유지 |
 
+<details>
+<summary><b>renderForm 전체 코드 보기 (상태를 읽어 화면에 표시)</b></summary>
+
+📄 [`js/main.js` 400~432줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L400-L432)
+
+```js
+const renderForm = () => {
+  const { errors, touched, submitStatus, submitError } = formState;
+
+  fieldNames.forEach((field) => {
+    const input = document.querySelector(`#${field}`);
+    const errorEl = document.querySelector(`#${field}-error`);
+    const showError = touched[field] && errors[field] !== '';
+
+    errorEl.textContent = showError ? errors[field] : '';
+    input.classList.toggle('invalid', showError);
+    input.classList.toggle('valid', touched[field] && errors[field] === '');
+    input.setAttribute('aria-invalid', String(showError));
+    if (showError) {
+      input.setAttribute('aria-describedby', `${field}-error`);
+    } else {
+      input.removeAttribute('aria-describedby');
+    }
+  });
+
+  // 전송 상태에 따라 버튼과 결과 메시지 변경
+  const isSubmitting = submitStatus === 'submitting';
+  submitButton.disabled = isSubmitting;
+  submitButton.textContent = isSubmitting ? '전송 중...' : 'Send';
+
+  const messages = {
+    idle: '',
+    submitting: '',
+    success: '메시지가 성공적으로 전송되었습니다. 감사합니다! 🎉',
+    error: `전송에 실패했습니다. ${submitError}`,
+  };
+  formSuccess.textContent = messages[submitStatus];
+  formSuccess.classList.toggle('form__success--error', submitStatus === 'error');
+};
+```
+
+</details>
+
+<details>
+<summary><b>제출 처리 전체 코드 보기 (검사 → 전송 중 → 성공/실패)</b></summary>
+
+📄 [`js/main.js` 474~516줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L474-L516)
+
+```js
+contactForm.addEventListener('submit', async (event) => {
+  event.preventDefault(); // 페이지 새로고침 막기
+  if (formState.submitStatus === 'submitting') return; // 중복 전송 방지
+
+  fieldNames.forEach((field) => {
+    const { value } = document.querySelector(`#${field}`);
+    formState.values[field] = value;
+    formState.errors[field] = validators[field](value);
+    formState.touched[field] = true;
+  });
+
+  const isValid = fieldNames.every((field) => formState.errors[field] === '');
+
+  if (!isValid) {
+    formState.submitStatus = 'idle';
+    renderForm();
+    const firstInvalid = fieldNames.find((field) => formState.errors[field] !== '');
+    document.querySelector(`#${firstInvalid}`).focus();
+    return;
+  }
+
+  formState.submitStatus = 'submitting';
+  renderForm();
+
+  try {
+    const { name, email, message } = formState.values;
+    await sendMessage({ name: name.trim(), email: email.trim(), message: message.trim() });
+
+    // 성공: 폼 초기화 후 성공 메시지
+    contactForm.reset();
+    fieldNames.forEach((field) => {
+      formState.values[field] = '';
+      formState.errors[field] = '';
+      formState.touched[field] = false;
+    });
+    formState.submitStatus = 'success';
+  } catch (error) {
+    formState.submitStatus = 'error';
+    formState.submitError = error instanceof TypeError ? '네트워크 연결을 확인해주세요.' : error.message;
+  }
+
+  renderForm();
+});
+```
+
+</details>
+
 GitHub에서 데이터를 **받을** 때와 구조가 같습니다. 이번에는 데이터를 **보내는** 것이라 `fetch`에 `method: 'POST'`를 적었고(455줄), 성공과 실패를 나누는 `response.ok`와 `try/catch`도 똑같이 썼습니다.
+
+<details>
+<summary><b>sendMessage 전체 코드 보기 (Formspree로 보내기)</b></summary>
+
+📄 [`js/main.js` 455~472줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L455-L472)
+
+```js
+const sendMessage = async ({ name, email, message }) => {
+  const response = await fetch(FORMSPREE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      name,
+      email, // Formspree가 이 값을 답장 주소(Reply-To)로 사용
+      message,
+      _subject: `[포트폴리오 문의] ${name}님의 메시지`,
+    }),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const detail = data.errors?.map(({ message: msg }) => msg).join(', ');
+    throw new Error(detail || `서버 응답 오류 (HTTP ${response.status})`);
+  }
+};
+```
+
+</details>
 
 Formspree 주소는 코드에 그대로 보이지만 비밀번호가 아닙니다. 이 주소로는 **내용을 보낼 수만 있고**, 받은 메시지를 읽거나 설정을 바꾸려면 제 계정으로 로그인해야 합니다. 다만 누구나 보낼 수 있어서 스팸이 올 수는 있습니다. 비밀 키가 필요한 서비스였다면 코드에 적으면 안 됩니다.
 
@@ -593,17 +1257,32 @@ Formspree 주소는 코드에 그대로 보이지만 비밀번호가 아닙니�
 그냥 변수로 만들어도 **동작은 합니다.** 기능이 하나뿐이라면 변수로도 충분합니다. 하지만 관련된 값이 늘어나면 차이가 커집니다.
 
 ```js
-// 그냥 변수: 서로 관련된 값인지 알기 어렵고, 바꿀 때마다 render를 직접 챙겨야 함
+// 그냥 변수로 만들었다면 (비교용 예시)
 let status = 'loading';
 let repos = [];
 let filter = 'All';
+// 서로 관련된 값인지 알기 어렵고, 바꿀 때마다 render를 직접 챙겨야 함
+```
 
-// 상태 객체: 프로젝트 영역의 상태가 한곳에 모임 (main.js 217줄)
-const projectsState = { status: 'loading', repos: [], errorMessage: '', filter: 'All' };
+실제로는 한 객체에 모으고, 바꾸는 함수를 하나 두었습니다. `Object.assign`은 바뀐 값만 덮어쓰는 기능입니다.
 
+📄 [`js/main.js` 217~222줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L217-L222)
+
+```js
+const projectsState = {
+  status: 'loading',
+  repos: [],
+  errorMessage: '',
+  filter: 'All', // [상태 흐름 4] 언어 필터
+};
+```
+
+📄 [`js/main.js` 224~227줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L224-L227)
+
+```js
 const setProjectsState = (changes) => {
-  Object.assign(projectsState, changes);   // 바뀐 값만 덮어쓰고
-  renderProjects();                        // 항상 다시 그린다
+  Object.assign(projectsState, changes);
+  renderProjects();
 };
 ```
 
@@ -666,6 +1345,59 @@ PDF **"4. 기능 요구 사항"** 1~10번 기준입니다.
 | 2. 타이핑 효과 | ✅ | `setTimeout`으로 한 글자씩 쓰고 지우기를 반복, 문구 3개 순환 | `main.js` 526줄 |
 | 3. 폼 실제 전송 | ✅ | Formspree에 `fetch`로 POST, 전송 중 버튼 비활성화(중복 전송 방지), 실패 시 에러 표시 | `main.js` 455줄 |
 | 4. 시스템 다크 모드 감지 | ✅ | 저장된 설정이 없으면 `prefers-color-scheme`을 따르고, 시스템 설정이 바뀌면 자동 반영 | `js/theme-init.js`, `main.js` 72줄 |
+
+#### 타이핑 효과 코드
+
+글자 수를 하나씩 늘리며 보여 주고, 다 쓰면 잠시 멈췄다가 하나씩 지웁니다. 지금 몇 번째 문구의 몇 번째 글자인지를 `typingState`에 적어 둡니다. `setTimeout`은 정해진 시간 뒤에 자기 자신을 다시 부릅니다.
+
+📄 [`js/main.js` 524줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L524)
+
+```js
+const typingState = { phraseIndex: 0, charIndex: 0, isDeleting: false };
+```
+
+<details>
+<summary><b>typeLoop 전체 코드 보기</b></summary>
+
+📄 [`js/main.js` 526~545줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L526-L545)
+
+```js
+const typeLoop = () => {
+  const { phraseIndex, charIndex, isDeleting } = typingState;
+  const phrase = phrases[phraseIndex];
+
+  typingState.charIndex = isDeleting ? charIndex - 1 : charIndex + 1;
+  typingTarget.textContent = phrase.slice(0, typingState.charIndex);
+
+  let delay = isDeleting ? 45 : 95;
+
+  if (!isDeleting && typingState.charIndex === phrase.length) {
+    typingState.isDeleting = true;
+    delay = 1600; // 다 쓴 뒤 잠시 멈춤
+  } else if (isDeleting && typingState.charIndex === 0) {
+    typingState.isDeleting = false;
+    typingState.phraseIndex = (phraseIndex + 1) % phrases.length;
+    delay = 400;
+  }
+
+  setTimeout(typeLoop, delay);
+};
+```
+
+</details>
+
+#### 시스템 다크 모드 감지 코드
+
+사용자가 직접 고른 테마가 있으면 아무것도 하지 않고, 없을 때만 컴퓨터 설정이 바뀌는 것을 따라갑니다.
+
+📄 [`js/main.js` 72~75줄](https://github.com/wldn308/codyssey-main-1-1/blob/main/js/main.js#L72-L75)
+
+```js
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+  if (localStorage.getItem('theme')) return;
+  setTheme(event.matches ? 'dark' : 'light', { save: false });
+});
+```
 
 ---
 
